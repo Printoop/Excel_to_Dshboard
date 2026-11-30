@@ -189,6 +189,35 @@ ul.oins{margin:0;padding-left:18px}ul.oins li{margin:6px 0}
 }
 .opill{padding:2px 8px;border-radius:99px;color:#0b1020;font-size:11px;font-weight:700}
 @media (max-width:900px){.otile{grid-column:span 12}.otile.oK,.otile.min,.otile.oF.min{grid-column:span 6}}
+@media (max-width:560px){#modeSeg button{padding:6px 9px;font-size:13px}}
+/* ===== Tasks (repeating) ===== */
+#tkView{display:none;padding:0 22px 28px}body.tkm #tkView{display:block}body.tkm #outView{display:none!important}
+.tkbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0}.tkgrow{flex:1}
+.tkseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.tkseg button{border:0;border-radius:0;background:transparent;padding:6px 16px;color:var(--muted)}.tkseg button.on{background:var(--accent);color:var(--onaccent);font-weight:600}
+#tkTitle{font-size:18px;font-weight:600;min-width:150px;text-align:center}
+.tkst{display:flex;gap:16px;color:var(--muted);font-size:12.5px;padding:0 0 10px;flex-wrap:wrap}.tkst b{color:var(--text)}.tkst .od b{color:var(--bad)}
+#tkMsg{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--infobg);border:1px solid var(--infoline);color:var(--infotext);display:none}
+.tkw,.tkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.tkw div{color:var(--muted);font-size:12px;padding:4px 6px}
+.tkd{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:120px;padding:6px;display:flex;flex-direction:column;gap:5px}
+.tkd.pad{background:transparent;border-color:transparent}.tkd.today{background:var(--today);border-color:var(--todayline)}
+.tkd.over{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--panel2)}.tkd.past .tkn{color:var(--muted)}
+.tkn{font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center}.tkwd{display:none;color:var(--muted);font-weight:400;font-size:12px}
+.tka{width:22px;height:22px;padding:0;line-height:1;border-radius:50%;font-size:15px;color:var(--accent);background:var(--panel2)}
+.tkc{cursor:grab;display:block;background:var(--panel2);border:1px solid var(--line);border-left:4px solid hsl(var(--h) 65% 58%);border-radius:7px;padding:5px 7px;font-size:12px}
+.tkc:hover{background:var(--cardhover)}.tkc.dragging{opacity:.35}
+.tkr{display:flex;justify-content:space-between;gap:6px;align-items:center}.tkh{font-weight:650;font-size:12.5px;color:hsl(var(--h) var(--ws) var(--wl))}
+.tkno{color:var(--muted);font-size:11.5px}.tkodt{color:var(--bad);margin-left:6px}.tkck{padding:0 7px;line-height:22px;color:var(--accent);flex:none}
+.tks{font-weight:600;margin:14px 2px 6px;display:flex;gap:8px;align-items:baseline}.tks small{color:var(--muted);font-weight:400}
+.tkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.tkl .tkc{cursor:pointer;padding:9px 10px;font-size:13px}.tkl .tkh{font-size:14px}
+.tkp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tkp .tkc{width:200px}
+.tke{color:var(--muted);padding:20px 0;text-align:center}.tkhint{display:none;margin:0 0 8px;color:var(--muted);font-size:12.5px}.tkghost{box-shadow:0 8px 20px rgba(0,0,0,.5)}
+#tkForm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}#tkForm[hidden]{display:none}
+.tkbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(440px,100%);display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto}
+.tkbox h2{margin:0 0 4px;font-size:17px}.tkbox label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.tkbox input,.tkbox select{background:var(--panel2)}
+.tkerr{color:var(--bad);font-size:12.5px;min-height:1em}.tkbtn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:760px){#tkView{padding:0 12px 28px}.tkw{display:none}.tkg{grid-template-columns:1fr}.tkd.pad,.tkd.none.past{display:none}.tkd{min-height:0}.tkd.none{padding:3px 8px}.tkwd{display:inline}.tkp .tkc{width:100%}}
+@media (hover:none) and (pointer:coarse){.tkc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tkhint.on{display:block}.tka{width:32px;height:32px;font-size:18px}.tkck{line-height:30px;padding:0 11px}}
 </style>
 </head>
 <body>
@@ -226,6 +255,24 @@ ul.oins{margin:0;padding-left:18px}ul.oins li{margin:6px 0}
   <div id="oStrip"></div>
   <div class="ogrid" id="oGrid"></div>
 </div>
+<div id="tkView">
+  <div class="tkbar"><div class="tkseg" id="tkSeg"><button data-v="today">Today</button><button data-v="cal">Calendar</button><button data-v="all">All tasks</button></div>
+    <span id="tkNav" style="display:contents"><button id="tkPrev">&#8249; Prev</button><div id="tkTitle"></div><button id="tkNext">Next &#8250;</button><button id="tkGoToday">Today</button></span>
+    <span class="tkgrow"></span><button id="tkDl">Download Excel</button><button class="pri" id="tkAdd">+ Add task</button></div>
+  <div class="tkst" id="tkSt"></div><div id="tkMsg" role="status"></div>
+  <div class="tkhint" id="tkHint">Tip: hold a task for 1 second, then slide it onto a date and release. Or tap it and change the date.</div>
+  <div id="tkApp"></div>
+</div>
+<div id="tkForm" hidden><div class="tkbox" role="dialog" aria-modal="true">
+  <h2 id="rtFT">Add task</h2>
+  <label>Task<input id="rtN" autocomplete="off"></label>
+  <label>Category<input id="rtC" list="rtCL" autocomplete="off"></label><datalist id="rtCL"></datalist>
+  <label>Repeat<select id="rtR"><option value="days">Every N days</option><option value="week">Every week (same weekday as the due date)</option><option value="month">Every month (same date as the due date)</option><option value="once">One time only</option></select></label>
+  <label id="rtFL">Repeat every (days)<input id="rtF" type="number" min="1" inputmode="numeric"></label>
+  <label>Next due<input id="rtD" type="date"></label>
+  <div class="sub" id="rtInfo"></div><div class="tkerr" id="rtErr" role="alert"></div>
+  <div class="tkbtn"><button id="rtDel" hidden>Delete</button><button id="rtDone" hidden>Mark done</button><button id="rtRe" hidden>Reopen</button><span class="tkgrow"></span><button id="rtCancel">Cancel</button><button class="pri" id="rtSave">Save</button></div>
+</div></div>
 <div class="wrap" id="wrap">
   <div id="pdWrap" hidden><div class="sec">Past due <small id="pdCount"></small><small>drag onto today or a later date to re-assign</small></div><div class="pdStrip" id="pdStrip"></div></div>
   <div class="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
@@ -1182,14 +1229,158 @@ function oBind(){
     gr.addEventListener("pointermove", mv); gr.addEventListener("pointerup", up); gr.addEventListener("pointercancel", up);
   });
 }
-const VM = {out: "outstanding", col: "collection"};
+const VM = {out: "outstanding", col: "collection", tk: "tasks"};
 function showView(k){
-  const on = !!k; document.body.classList.toggle("out", on);
+  const on = !!k, tkm = k === "tk"; document.body.classList.toggle("out", on); document.body.classList.toggle("tkm", tkm);
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", on ? b.dataset.m === VM[k] : b.dataset.m === CUR));
   try { localStorage.setItem("mhs_view", on ? k : "cal"); } catch (e){}
   if (!on) return;
-  closePanel(); closeForm(); oBind(); VK = k; oBuild();
+  closePanel(); closeForm();
+  if (tkm){ $("oUpd").textContent = "Tasks are saved on this device"; tkShow(); return; }
+  oBind(); VK = k; oBuild();
   if (!OLOADED || (CONFIG.REFRESH_MIN > 0 && Date.now() - OLOADED > CONFIG.REFRESH_MIN * 60000)) oLoad(); else oRender();
+}
+
+/* ===== Tasks: repeating tasks (saved on this device, Excel download) ===== */
+const tK = d => keyOf(d.getFullYear(), d.getMonth(), d.getDate()), tP = k => { const [a, b, c] = k.split("-"); return new Date(+a, b - 1, +c); };
+const tAdd = (k, n) => { const d = tP(k); d.setDate(d.getDate() + n); return tK(d); }, tDiff = (a, b) => Math.round((tP(a) - tP(b)) / 864e5), tToday = () => tK(new Date());
+const tFmt = k => tP(k).toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short"});
+const TWD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], TCATS = ["General", "Follow-up", "Customer visit", "Report", "Admin", "Personal"];
+const tOrd = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return s[(v - 20) % 10] || s[v] || s[0]; };
+const tHue = c => { let h = 0; for (const ch of String(c)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+const tUid = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let TK = [], tkV = "today", tkCur = new Date(), tkEdit = null, tkDragId = null, tkMsgT = 0, tkDelArm = 0, tkBound = false, tkDay = tToday();
+tkCur.setDate(1);
+try { TK = JSON.parse(localStorage.getItem("mhs_rt_tasks") || "[]"); if (!Array.isArray(TK)) TK = []; } catch (e){ TK = []; }
+try { tkV = localStorage.getItem("mhs_rt_view") || "today"; } catch (e){}
+const tkSave = () => { try { localStorage.setItem("mhs_rt_tasks", JSON.stringify(TK)); } catch (e){} };
+function tkMsg(t){ const el = $("tkMsg"); clearTimeout(tkMsgT); if (!t){ el.style.display = "none"; return; } el.textContent = t; el.style.display = "block"; tkMsgT = setTimeout(() => el.style.display = "none", 4000); }
+const tkRep = t => t.r === "once" ? "one-time" : t.r === "week" ? "weekly on " + TWD[t.w] : t.r === "month" ? "monthly on " + t.m + tOrd(t.m) : "every " + t.f + "d";
+function tkNextDue(t, td){
+  if (t.r === "days") return tAdd(td, t.f);
+  const d = tP(t.d > td ? t.d : td);
+  if (t.r === "week"){ d.setDate(d.getDate() + ((t.w - d.getDay() + 7) % 7 || 7)); return tK(d); }
+  const y = d.getFullYear(), m = d.getMonth() + 1;
+  return tK(new Date(y, m, Math.min(t.m, new Date(y, m + 1, 0).getDate())));
+}
+function tkCard(t, td, extra){
+  const od = t.d < td && !t.x;
+  return '<div class="tkc" draggable="true" data-id="' + t.id + '" style="--h:' + tHue(t.c) + '"><div class="tkr"><span class="tkh">' + esc(t.n) + "</span>" + (t.x ? "" : '<button class="tkck" data-tkdone="' + t.id + '" title="Mark done" aria-label="Mark done">&#10003;</button>') +
+    '</div><div class="tkno">' + esc(t.c) + " &middot; " + tkRep(t) + (od ? '<span class="tkodt">' + tDiff(td, t.d) + "d overdue</span>" : "") + (extra ? "<br>" + extra : "") + "</div></div>";
+}
+function tkRender(){
+  const td = tToday(), act = TK.filter(t => !t.x), od = act.filter(t => t.d < td), tt = act.filter(t => t.d === td), wk = act.filter(t => t.d > td && t.d <= tAdd(td, 7));
+  $("tkSt").innerHTML = '<span class="od">Overdue <b>' + od.length + "</b></span><span>Today <b>" + tt.length + "</b></span><span>Next 7 days <b>" + wk.length + "</b></span><span>Active <b>" + act.length + "</b></span>";
+  document.querySelectorAll("#tkSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === tkV));
+  $("tkNav").style.display = tkV === "cal" ? "contents" : "none"; $("tkHint").classList.toggle("on", tkV === "cal");
+  const by = (a, b) => a.d.localeCompare(b.d) || a.n.localeCompare(b.n);
+  if (tkV === "today"){
+    const sec = (t, L) => L.length ? '<div class="tks">' + t + " <small>" + L.length + '</small></div><div class="tkl">' + L.sort(by).map(x => tkCard(x, td)).join("") + "</div>" : "";
+    let h = sec("Overdue", od) + sec("Today", tt) + sec("Next 7 days", wk) + sec("Later", act.filter(t => t.d > tAdd(td, 7)));
+    if (!act.length) h = '<div class="tke">No tasks yet. Tap + Add task to create your first repeating task.</div>';
+    else if (!od.length && !tt.length) h = '<div class="tke">Nothing due today. &#127881;</div>' + h;
+    $("tkApp").innerHTML = h;
+  } else if (tkV === "cal") tkCal(td, od, act);
+  else {
+    const last = t => t.h.length ? t.h[t.h.length - 1] : "", cats = [...new Set(TK.map(t => t.c))].sort((a, b) => a.localeCompare(b)); let h = "";
+    cats.forEach(c => { const L = act.filter(t => t.c === c).sort(by); if (L.length) h += '<div class="tks">' + esc(c) + " <small>" + L.length + '</small></div><div class="tkl">' + L.map(t => tkCard(t, td, "next " + tFmt(t.d) + " &middot; last done: " + (last(t) ? tFmt(last(t)) : "never"))).join("") + "</div>"; });
+    const dn = TK.filter(t => t.x); if (dn.length) h += '<div class="tks">Completed <small>' + dn.length + '</small></div><div class="tkl">' + dn.map(t => tkCard(t, td, "done " + (last(t) ? tFmt(last(t)) : ""))).join("") + "</div>";
+    $("tkApp").innerHTML = h || '<div class="tke">No tasks yet. Tap + Add task to create your first repeating task.</div>';
+  }
+}
+function tkCal(td, od, act){
+  const y = tkCur.getFullYear(), m = tkCur.getMonth(), n = new Date(y, m + 1, 0).getDate(), off = (new Date(y, m, 1).getDay() + 6) % 7;
+  $("tkTitle").textContent = tkCur.toLocaleDateString("en-IN", {month: "long", year: "numeric"});
+  let h = od.length ? '<div class="tks">Overdue <small>' + od.length + ' &middot; drag onto today or a later date</small></div><div class="tkp">' + od.sort((a, b) => a.d.localeCompare(b.d)).map(t => tkCard(t, td)).join("") + "</div>" : "";
+  h += '<div class="tkw">' + ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => "<div>" + d + "</div>").join("") + '</div><div class="tkg">';
+  for (let i = 0; i < off; i++) h += '<div class="tkd pad"></div>';
+  for (let d = 1; d <= n; d++){
+    const dt = new Date(y, m, d), k = tK(dt), L = k >= td ? act.filter(t => t.d === k) : [];
+    h += '<div class="tkd' + (k === td ? " today" : "") + (k < td ? " past" : "") + (L.length ? "" : " none") + '" data-k="' + k + '"><div class="tkn"><span>' + d + ' <span class="tkwd">' + TWD[dt.getDay()] + "</span></span>" + (k >= td ? '<button class="tka" data-tkadd="' + k + '" aria-label="Add task on ' + k + '">+</button>' : "") + "</div>" + L.map(t => tkCard(t, td)).join("") + "</div>";
+  }
+  $("tkApp").innerHTML = h + "</div>";
+}
+function tkDone(id){
+  const t = TK.find(x => x.id === id); if (!t) return; const td = tToday(); t.h.push(td);
+  if (t.r === "once"){ t.x = true; tkMsg(t.n + " completed."); } else { t.d = tkNextDue(t, td); tkMsg(t.n + " done. Next due " + tFmt(t.d) + "."); }
+  tkSave(); tkRender();
+}
+function tkMove(id, k){ const t = TK.find(x => x.id === id); if (t){ t.d = k; tkSave(); tkRender(); } }
+function tkInfo(){
+  const r = $("rtR").value, d = $("rtD").value; $("rtFL").style.display = r === "days" ? "" : "none";
+  $("rtInfo").textContent = r === "week" && d ? "Repeats every " + tP(d).toLocaleDateString("en-IN", {weekday: "long"}) + "." : r === "month" && d ? "Repeats on day " + tP(d).getDate() + " of every month." : r === "once" ? "Disappears from the schedule when marked done." : "";
+}
+function tkOpen(id, k){
+  const t = id ? TK.find(x => x.id === id) : null; if (id && !t) return; tkEdit = t ? t.id : null;
+  $("rtCL").innerHTML = [...new Set(TCATS.concat(TK.map(x => x.c)))].map(c => '<option value="' + esc(c) + '">').join("");
+  $("rtFT").textContent = t ? "Edit task" : "Add task"; $("rtN").value = t ? t.n : ""; $("rtC").value = t ? t.c : "General"; $("rtR").value = t ? t.r : "days";
+  $("rtF").value = t && t.r === "days" ? t.f : 7; $("rtD").value = t ? t.d : k || tToday();
+  $("rtDel").hidden = !t; $("rtDone").hidden = !t || t.x; $("rtRe").hidden = !t || !t.x; $("rtDel").textContent = "Delete"; clearTimeout(tkDelArm); tkDelArm = 0; $("rtErr").textContent = ""; tkInfo();
+  if (t) $("rtInfo").textContent += (t.h.length ? " Last done: " + tFmt(t.h[t.h.length - 1]) + " (" + t.h.length + " times)." : " Not done yet.");
+  $("tkForm").hidden = false; $("rtN").focus();
+}
+const tkClose = () => { $("tkForm").hidden = true; tkEdit = null; };
+function tkSaveForm(){
+  const n = $("rtN").value.replace(/\s+/g, " ").trim(), c = $("rtC").value.replace(/\s+/g, " ").trim() || "General", r = $("rtR").value, f = Math.round(+$("rtF").value), d = $("rtD").value;
+  if (!n) return $("rtErr").textContent = "Please enter the task name.";
+  if (r === "days" && !(f >= 1)) return $("rtErr").textContent = "Repeat days must be 1 or more.";
+  if (!d) return $("rtErr").textContent = "Please choose the next due date.";
+  const t = tkEdit && TK.find(x => x.id === tkEdit), dd = tP(d), o = {n, c, r, f: r === "days" ? f : 0, w: dd.getDay(), m: dd.getDate(), d};
+  if (t) Object.assign(t, o); else TK.push(Object.assign({id: tUid(), h: []}, o));
+  tkSave(); tkClose(); tkRender();
+}
+function tkXlsx(){
+  const td = tToday(), by = (a, b) => (a.x - b.x) || a.d.localeCompare(b.d) || a.n.localeCompare(b.n), rows = [["Task", "Category", "Repeat", "Next due", "Last done", "Times done", "Status"]], hist = [["Task", "Category", "Done on"]];
+  TK.slice().sort(by).forEach(t => { rows.push([t.n, t.c, tkRep(t), t.x ? "" : t.d, t.h.length ? t.h[t.h.length - 1] : "", t.h.length, t.x ? "Completed" : t.d < td ? "Overdue" : t.d === td ? "Due today" : "Open"]); t.h.slice().sort().forEach(d => hist.push([t.n, t.c, d])); });
+  const wb = XLSX.utils.book_new(), a = XLSX.utils.aoa_to_sheet(rows), b = XLSX.utils.aoa_to_sheet(hist);
+  a["!cols"] = [{wch: 42}, {wch: 18}, {wch: 18}, {wch: 12}, {wch: 12}, {wch: 11}, {wch: 11}]; b["!cols"] = [{wch: 42}, {wch: 18}, {wch: 12}];
+  XLSX.utils.book_append_sheet(wb, a, "Tasks"); XLSX.utils.book_append_sheet(wb, b, "History"); XLSX.writeFile(wb, "Task_Planner_" + td + ".xlsx"); tkMsg("Excel downloaded (" + TK.length + " tasks).");
+}
+function tkShow(){ tkBind(); tkRender(); }
+function tkBind(){
+  if (tkBound) return; tkBound = true; const g = $("tkApp"), TOUCH_ = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  $("tkSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; tkV = b.dataset.v; try { localStorage.setItem("mhs_rt_view", tkV); } catch (x){} tkRender(); };
+  $("tkPrev").onclick = () => { tkCur.setMonth(tkCur.getMonth() - 1); tkRender(); }; $("tkNext").onclick = () => { tkCur.setMonth(tkCur.getMonth() + 1); tkRender(); };
+  $("tkGoToday").onclick = () => { tkCur = new Date(); tkCur.setDate(1); tkRender(); const t = document.querySelector(".tkd.today"); if (t) t.scrollIntoView({block: "center"}); };
+  $("tkAdd").onclick = () => tkOpen(null, tToday()); $("tkDl").onclick = tkXlsx;
+  g.addEventListener("click", e => {
+    const dn = e.target.closest("[data-tkdone]"); if (dn){ e.stopPropagation(); tkDone(dn.dataset.tkdone); return; }
+    const ad = e.target.closest("[data-tkadd]"); if (ad){ tkOpen(null, ad.dataset.tkadd); return; }
+    const c = e.target.closest(".tkc"); if (c) tkOpen(c.dataset.id);
+  });
+  $("rtR").onchange = tkInfo; $("rtD").onchange = tkInfo; $("rtCancel").onclick = tkClose; $("tkForm").addEventListener("click", e => { if (e.target === $("tkForm")) tkClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tkForm").hidden) tkClose(); });
+  $("rtSave").onclick = tkSaveForm; $("rtDone").onclick = () => { const id = tkEdit; tkClose(); tkDone(id); };
+  $("rtRe").onclick = () => { const t = TK.find(x => x.id === tkEdit); if (t){ t.x = false; if (t.d < tToday()) t.d = tToday(); tkSave(); tkClose(); tkRender(); tkMsg(t.n + " reopened."); } };
+  $("rtDel").onclick = () => {
+    if (!tkDelArm){ $("rtDel").textContent = "Tap again to delete"; tkDelArm = setTimeout(() => { tkDelArm = 0; $("rtDel").textContent = "Delete"; }, 3500); return; }
+    TK = TK.filter(x => x.id !== tkEdit); tkSave(); tkClose(); tkRender();
+  };
+  /* drag and drop: mouse = drag, touch = hold 1 s then slide (calendar view) */
+  const drop = e => { const d = e.target.closest && e.target.closest(".tkd[data-k]"); return d && tkDragId && d.dataset.k >= tToday() ? d : null; };
+  g.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".tkc"); if (!c || tkV !== "cal") return; if (TOUCH_){ e.preventDefault(); return; }
+    tkDragId = c.dataset.id; e.dataTransfer.setData("text/plain", tkDragId); e.dataTransfer.effectAllowed = "move"; setTimeout(() => c.classList.add("dragging"), 0); });
+  g.addEventListener("dragend", () => { tkDragId = null; document.querySelectorAll(".tkd.over,.tkc.dragging").forEach(x => x.classList.remove("over", "dragging")); });
+  g.addEventListener("dragover", e => { const d = drop(e); if (!d) return; e.preventDefault(); document.querySelectorAll(".tkd.over").forEach(x => x !== d && x.classList.remove("over")); d.classList.add("over"); });
+  g.addEventListener("drop", e => { const d = drop(e); if (!d) return; e.preventDefault(); const id = tkDragId; tkDragId = null; tkMove(id, d.dataset.k); });
+  let tt = null, lastTouch = 0;
+  const cellAt = (x, y) => { const el = document.elementFromPoint(x, y), d = el && el.closest(".tkd[data-k]"); return d && d.dataset.k >= tToday() ? d : null; };
+  const endTouch = () => { if (!tt) return; clearTimeout(tt.timer); clearInterval(tt.scroll); if (tt.ghost) tt.ghost.remove(); if (tt.card) tt.card.classList.remove("dragging"); document.querySelectorAll(".tkd.over").forEach(x => x.classList.remove("over")); tt = null; tkDragId = null; };
+  g.addEventListener("touchstart", e => { lastTouch = Date.now(); const c = e.target.closest && e.target.closest(".tkc"); endTouch(); if (!c || tkV !== "cal" || e.touches.length !== 1) return;
+    const p = e.touches[0]; tt = {card: c, x0: p.clientX, y0: p.clientY, x: p.clientX, y: p.clientY, armed: false};
+    tt.timer = setTimeout(() => { if (!tt) return; tt.armed = true; tkDragId = c.dataset.id; c.classList.add("dragging");
+      const r = c.getBoundingClientRect(), gh = c.cloneNode(true); gh.classList.add("tkghost");
+      gh.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:99;opacity:.92;width:" + r.width + "px;transform:translate(" + (tt.x - r.width / 2) + "px," + (tt.y - 24) + "px)";
+      document.body.appendChild(gh); tt.ghost = gh; tt.w = r.width; if (navigator.vibrate) navigator.vibrate(40);
+      tt.scroll = setInterval(() => { if (tt.y < 90) scrollBy(0, -14); else if (tt.y > innerHeight - 90) scrollBy(0, 14); }, 16); }, 1000); }, {passive: true});
+  g.addEventListener("touchmove", e => { if (!tt) return; const p = e.touches[0]; tt.x = p.clientX; tt.y = p.clientY;
+    if (!tt.armed){ if (Math.hypot(tt.x - tt.x0, tt.y - tt.y0) > 12){ clearTimeout(tt.timer); tt = null; } return; }
+    e.preventDefault(); tt.ghost.style.transform = "translate(" + (tt.x - tt.w / 2) + "px," + (tt.y - 24) + "px)";
+    const d = cellAt(tt.x, tt.y); document.querySelectorAll(".tkd.over").forEach(x => x !== d && x.classList.remove("over")); if (d) d.classList.add("over"); }, {passive: false});
+  g.addEventListener("touchend", e => { if (!tt) return; if (tt.armed){ e.preventDefault(); const d = cellAt(tt.x, tt.y), id = tkDragId; endTouch(); if (d) tkMove(id, d.dataset.k); } else endTouch(); });
+  g.addEventListener("touchcancel", endTouch);
+  g.addEventListener("contextmenu", e => { if (Date.now() - lastTouch < 6000 && e.target.closest(".tkc")) e.preventDefault(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && tToday() !== tkDay){ tkDay = tToday(); if (document.body.classList.contains("tkm")) tkRender(); } });
 }
 
 /* ---- switching between Tickets, Tasks and Outstanding ---- */
@@ -1223,15 +1414,16 @@ $("modeSeg").addEventListener("click", e => {
   const b = e.target.closest("button[data-m]"); if (!b) return;
   if (b.dataset.m === "outstanding"){ showView("out"); return; }
   if (b.dataset.m === "collection"){ showView("col"); return; }
+  if (b.dataset.m === "tasks"){ showView("tk"); return; }
   if (b.dataset.m !== CUR) setMode(b.dataset.m);
   showView(false);
 });
 STATE.tickets = newState("tickets"); STATE.tasks = newState("tasks");
-let startMode = "tickets"; try { const sm = localStorage.getItem("mhs_mode"); if (MODES[sm]) startMode = sm; } catch (e){}
+let startMode = "tickets"; try { const sm = localStorage.getItem("mhs_mode"); if (MODES[sm] && sm !== "tasks") startMode = sm; } catch (e){}
 setMode(startMode, true);
-try { const sv = localStorage.getItem("mhs_view"); if (sv !== "cal") showView(sv === "col" ? "col" : "out"); } catch (e){ showView("out"); }
+try { const sv = localStorage.getItem("mhs_view"); if (sv !== "cal") showView(sv === "col" ? "col" : sv === "tk" ? "tk" : "out"); } catch (e){ showView("out"); }
 if (CONFIG.REFRESH_MIN > 0) setInterval(load, CONFIG.REFRESH_MIN * 60000);
-if (CONFIG.REFRESH_MIN > 0) setInterval(() => { if (document.body.classList.contains("out")) oLoad(); }, CONFIG.REFRESH_MIN * 60000);
+if (CONFIG.REFRESH_MIN > 0) setInterval(() => { if (document.body.classList.contains("out") && !document.body.classList.contains("tkm")) oLoad(); }, CONFIG.REFRESH_MIN * 60000);
 </script>
 </body>
 </html>
