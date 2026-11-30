@@ -189,6 +189,14 @@ ul.oins{margin:0;padding-left:18px}ul.oins li{margin:6px 0}
 }
 .opill{padding:2px 8px;border-radius:99px;color:#0b1020;font-size:11px;font-weight:700}
 @media (max-width:900px){.otile{grid-column:span 12}.otile.oK,.otile.min,.otile.oF.min{grid-column:span 6}}
+@media (min-width:700px){body.tkpan .tkst{position:relative;z-index:66}}
+#tkPanelBg{position:fixed;inset:0;z-index:64;background:rgba(0,0,0,.45)}#tkPanelBg[hidden]{display:none}
+#tkPanel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:65;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.4)}#tkPanel[hidden]{display:none}
+.tkph{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}.tkph h2{margin:0;font-size:16px}
+.tkpb{overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.tkpb .tkc{cursor:pointer;padding:9px 10px;font-size:13px}
+.tkstb{border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:transparent;color:var(--muted)}.tkstb:hover{background:var(--panel2)}
+#tkAsk{position:fixed;inset:0;z-index:71;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}#tkAsk[hidden]{display:none}
+.tkbk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:9px 12px;border-radius:8px;background:var(--infobg);border:1px solid var(--infoline);color:var(--infotext)}.tkbk[hidden]{display:none}
 @media (max-width:560px){#modeSeg button{padding:6px 9px;font-size:13px}}
 /* ===== Tasks (repeating) ===== */
 #tkView{display:none;padding:0 22px 28px}body.tkm #tkView{display:block}body.tkm #outView{display:none!important}
@@ -258,8 +266,8 @@ ul.oins{margin:0;padding-left:18px}ul.oins li{margin:6px 0}
 <div id="tkView">
   <div class="tkbar"><div class="tkseg" id="tkSeg"><button data-v="today">Today</button><button data-v="cal">Calendar</button><button data-v="all">All tasks</button></div>
     <span id="tkNav" style="display:contents"><button id="tkPrev">&#8249; Prev</button><div id="tkTitle"></div><button id="tkNext">Next &#8250;</button><button id="tkGoToday">Today</button></span>
-    <span class="tkgrow"></span><button id="tkDl">Download Excel</button><button class="pri" id="tkAdd">+ Add task</button></div>
-  <div class="tkst" id="tkSt"></div><div id="tkMsg" role="status"></div>
+    <span class="tkgrow"></span><button id="tkRestore">Restore from Excel</button><input type="file" id="tkFile" accept=".xlsx,.xls" hidden><button id="tkDl">Download Excel</button><button class="pri" id="tkAdd">+ Add task</button></div>
+  <div class="tkst" id="tkSt"></div><div class="tkbk" id="tkBk" hidden></div><div id="tkMsg" role="status"></div>
   <div class="tkhint" id="tkHint">Tip: hold a task for 1 second, then slide it onto a date and release. Or tap it and change the date.</div>
   <div id="tkApp"></div>
 </div>
@@ -273,6 +281,11 @@ ul.oins{margin:0;padding-left:18px}ul.oins li{margin:6px 0}
   <div class="sub" id="rtInfo"></div><div class="tkerr" id="rtErr" role="alert"></div>
   <div class="tkbtn"><button id="rtDel" hidden>Delete</button><button id="rtDone" hidden>Mark done</button><button id="rtRe" hidden>Reopen</button><span class="tkgrow"></span><button id="rtCancel">Cancel</button><button class="pri" id="rtSave">Save</button></div>
 </div></div>
+<div id="tkPanelBg" hidden></div>
+<aside id="tkPanel" hidden aria-label="Task list"><div class="tkph"><h2 id="tkPanTitle"></h2><button id="tkPanX" aria-label="Close">&#10005;</button></div><div id="tkPanBody" class="tkpb"></div></aside>
+<div id="tkAsk" hidden><div class="tkbox" role="dialog" aria-modal="true"><h2>Restore from Excel</h2><div id="tkAskTxt"></div>
+  <div class="sub">Replace all removes the tasks on this device first. Add only missing keeps them and adds tasks whose name and category are not here yet.</div>
+  <div class="tkbtn"><button class="pri" id="tkAskAdd">Add only missing</button><button id="tkAskRep">Replace all</button><span class="tkgrow"></span><button id="tkAskNo">Cancel</button></div></div></div>
 <div class="wrap" id="wrap">
   <div id="pdWrap" hidden><div class="sec">Past due <small id="pdCount"></small><small>drag onto today or a later date to re-assign</small></div><div class="pdStrip" id="pdStrip"></div></div>
   <div class="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
@@ -1231,6 +1244,7 @@ function oBind(){
 }
 const VM = {out: "outstanding", col: "collection", tk: "tasks"};
 function showView(k){
+  tkPanelClose();
   const on = !!k, tkm = k === "tk"; document.body.classList.toggle("out", on); document.body.classList.toggle("tkm", tkm);
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", on ? b.dataset.m === VM[k] : b.dataset.m === CUR));
   try { localStorage.setItem("mhs_view", on ? k : "cal"); } catch (e){}
@@ -1254,7 +1268,7 @@ tkCur.setDate(1);
 try { TK = JSON.parse(localStorage.getItem("mhs_rt_tasks") || "[]"); if (!Array.isArray(TK)) TK = []; } catch (e){ TK = []; }
 try { tkV = localStorage.getItem("mhs_rt_view") || "today"; } catch (e){}
 const tkSave = () => { try { localStorage.setItem("mhs_rt_tasks", JSON.stringify(TK)); } catch (e){} };
-function tkMsg(t){ const el = $("tkMsg"); clearTimeout(tkMsgT); if (!t){ el.style.display = "none"; return; } el.textContent = t; el.style.display = "block"; tkMsgT = setTimeout(() => el.style.display = "none", 4000); }
+function tkMsg(t, ms){ const el = $("tkMsg"); clearTimeout(tkMsgT); if (!t){ el.style.display = "none"; return; } el.textContent = t; el.style.display = "block"; tkMsgT = setTimeout(() => el.style.display = "none", ms || 4000); }
 const tkRep = t => t.r === "once" ? "one-time" : t.r === "week" ? "weekly on " + TWD[t.w] : t.r === "month" ? "monthly on " + t.m + tOrd(t.m) : "every " + t.f + "d";
 function tkNextDue(t, td){
   if (t.r === "days") return tAdd(td, t.f);
@@ -1268,10 +1282,11 @@ function tkCard(t, td, extra){
   return '<div class="tkc" draggable="true" data-id="' + t.id + '" style="--h:' + tHue(t.c) + '"><div class="tkr"><span class="tkh">' + esc(t.n) + "</span>" + (t.x ? "" : '<button class="tkck" data-tkdone="' + t.id + '" title="Mark done" aria-label="Mark done">&#10003;</button>') +
     '</div><div class="tkno">' + esc(t.c) + " &middot; " + tkRep(t) + (od ? '<span class="tkodt">' + tDiff(td, t.d) + "d overdue</span>" : "") + (extra ? "<br>" + extra : "") + "</div></div>";
 }
-function tkRender(){
+function tkRender(){ tkRenderMain(); tkPanelRender(); }
+function tkRenderMain(){
   const td = tToday(), act = TK.filter(t => !t.x), od = act.filter(t => t.d < td), tt = act.filter(t => t.d === td), wk = act.filter(t => t.d > td && t.d <= tAdd(td, 7));
-  $("tkSt").innerHTML = '<span class="od">Overdue <b>' + od.length + "</b></span><span>Today <b>" + tt.length + "</b></span><span>Next 7 days <b>" + wk.length + "</b></span><span>Active <b>" + act.length + "</b></span>";
-  document.querySelectorAll("#tkSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === tkV));
+  $("tkSt").innerHTML = [["od", "Overdue", od.length], ["today", "Today", tt.length], ["wk", "Next 7 days", wk.length], ["act", "Active", act.length], ["done", "Completed (7 days)", tkDoneList(td).length]].map(x => '<button type="button" class="tkstb' + (x[0] === "od" ? " od" : "") + '" data-st="' + x[0] + '">' + x[1] + " <b>" + x[2] + "</b></button>").join("");
+  tkBkShow(); document.querySelectorAll("#tkSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === tkV));
   $("tkNav").style.display = tkV === "cal" ? "contents" : "none"; $("tkHint").classList.toggle("on", tkV === "cal");
   const by = (a, b) => a.d.localeCompare(b.d) || a.n.localeCompare(b.n);
   if (tkV === "today"){
@@ -1305,7 +1320,10 @@ function tkDone(id){
   if (t.r === "once"){ t.x = true; tkMsg(t.n + " completed."); } else { t.d = tkNextDue(t, td); tkMsg(t.n + " done. Next due " + tFmt(t.d) + "."); }
   tkSave(); tkRender();
 }
-function tkMove(id, k){ const t = TK.find(x => x.id === id); if (t){ t.d = k; tkSave(); tkRender(); } }
+function tkMove(id, k){
+  const t = TK.find(x => x.id === id); if (!t) return; const d = tP(k); t.d = k; if (t.r === "week") t.w = d.getDay(); else if (t.r === "month") t.m = d.getDate();
+  tkSave(); tkRender(); tkMsg(t.n + " moved to " + tFmt(k) + (t.r === "week" || t.r === "month" ? ". It now repeats " + tkRep(t) + "." : "."));
+}
 function tkInfo(){
   const r = $("rtR").value, d = $("rtD").value; $("rtFL").style.display = r === "days" ? "" : "none";
   $("rtInfo").textContent = r === "week" && d ? "Repeats every " + tP(d).toLocaleDateString("en-IN", {weekday: "long"}) + "." : r === "month" && d ? "Repeats on day " + tP(d).getDate() + " of every month." : r === "once" ? "Disappears from the schedule when marked done." : "";
@@ -1313,7 +1331,7 @@ function tkInfo(){
 function tkOpen(id, k){
   const t = id ? TK.find(x => x.id === id) : null; if (id && !t) return; tkEdit = t ? t.id : null;
   $("rtCL").innerHTML = [...new Set(TCATS.concat(TK.map(x => x.c)))].map(c => '<option value="' + esc(c) + '">').join("");
-  $("rtFT").textContent = t ? "Edit task" : "Add task"; $("rtN").value = t ? t.n : ""; $("rtC").value = t ? t.c : "General"; $("rtR").value = t ? t.r : "days";
+  $("rtFT").textContent = t ? "Edit task" : "Add task"; $("rtN").value = t ? t.n : ""; $("rtC").value = t ? t.c : "General"; $("rtR").value = t ? t.r : "once";
   $("rtF").value = t && t.r === "days" ? t.f : 7; $("rtD").value = t ? t.d : k || tToday();
   $("rtDel").hidden = !t; $("rtDone").hidden = !t || t.x; $("rtRe").hidden = !t || !t.x; $("rtDel").textContent = "Delete"; clearTimeout(tkDelArm); tkDelArm = 0; $("rtErr").textContent = ""; tkInfo();
   if (t) $("rtInfo").textContent += (t.h.length ? " Last done: " + tFmt(t.h[t.h.length - 1]) + " (" + t.h.length + " times)." : " Not done yet.");
@@ -1334,7 +1352,76 @@ function tkXlsx(){
   TK.slice().sort(by).forEach(t => { rows.push([t.n, t.c, tkRep(t), t.x ? "" : t.d, t.h.length ? t.h[t.h.length - 1] : "", t.h.length, t.x ? "Completed" : t.d < td ? "Overdue" : t.d === td ? "Due today" : "Open"]); t.h.slice().sort().forEach(d => hist.push([t.n, t.c, d])); });
   const wb = XLSX.utils.book_new(), a = XLSX.utils.aoa_to_sheet(rows), b = XLSX.utils.aoa_to_sheet(hist);
   a["!cols"] = [{wch: 42}, {wch: 18}, {wch: 18}, {wch: 12}, {wch: 12}, {wch: 11}, {wch: 11}]; b["!cols"] = [{wch: 42}, {wch: 18}, {wch: 12}];
-  XLSX.utils.book_append_sheet(wb, a, "Tasks"); XLSX.utils.book_append_sheet(wb, b, "History"); XLSX.writeFile(wb, "Task_Planner_" + td + ".xlsx"); tkMsg("Excel downloaded (" + TK.length + " tasks).");
+  XLSX.utils.book_append_sheet(wb, a, "Tasks"); XLSX.utils.book_append_sheet(wb, b, "History"); XLSX.writeFile(wb, "Task_Planner_" + td + ".xlsx"); try { localStorage.setItem("mhs_rt_backup", td); } catch (e){} tkBkShow(); tkMsg("Excel downloaded (" + TK.length + " tasks).");
+}
+const tkKey = (n, c) => String(n).replace(/\s+/g, " ").trim().toLowerCase() + "|" + String(c || "General").replace(/\s+/g, " ").trim().toLowerCase();
+function tkDateKey(v){
+  if (v == null || v === "") return "";
+  const m = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + "-" + m[2] + "-" + m[3];
+  const p = parseDate(v); return p ? keyOf(p.y, p.m, p.d) : "";
+}
+function tkBkShow(){
+  const el = $("tkBk"); let b = ""; try { b = localStorage.getItem("mhs_rt_backup") || ""; } catch (e){}
+  const days = b ? tDiff(tToday(), b) : 999;
+  if (!TK.length || days < 7){ el.hidden = true; return; }
+  el.innerHTML = '<span>' + (b ? "Last Excel backup was <b>" + days + " days ago</b>." : "<b>No Excel backup yet.</b>") + " Tasks are saved only in this browser, so download a copy to keep them safe.</span> <button id=\"tkBkDl\" type=\"button\">Download Excel</button>";
+  el.hidden = false; $("tkBkDl").onclick = tkXlsx;
+}
+function tkParse(wb){
+  const ws = wb.Sheets["Tasks"] || wb.Sheets[wb.SheetNames[0]]; if (!ws) throw Error("No Tasks sheet found in this file.");
+  const rows = XLSX.utils.sheet_to_json(ws, {header: 1, raw: true, defval: ""}), hi = rows.findIndex(r => r.some(c => /^task$/i.test(String(c).trim())));
+  if (hi < 0) throw Error("Could not find the Task column. Please use a file made by Download Excel.");
+  const h = rows[hi].map(c => String(c).trim().toLowerCase()), ix = n => h.indexOf(n), iN = ix("task"), iC = ix("category"), iR = ix("repeat"), iD = ix("next due"), iL = ix("last done"), iS = ix("status"), hist = {};
+  if (wb.Sheets["History"]) XLSX.utils.sheet_to_json(wb.Sheets["History"], {header: 1, raw: true, defval: ""}).slice(1).forEach(r => { const d = tkDateKey(r[2]); if (r[0] && d){ const k = tkKey(r[0], r[1]); (hist[k] = hist[k] || []).push(d); } });
+  const out = []; let skipped = 0, nodate = 0;
+  rows.slice(hi + 1).forEach(r => {
+    const n = String(r[iN] ?? "").replace(/\s+/g, " ").trim(); if (!n){ if (r.some(c => String(c).trim())) skipped++; return; }
+    const c = String(iC >= 0 ? r[iC] : "").replace(/\s+/g, " ").trim() || "General", rt = String(iR >= 0 ? r[iR] : "").trim().toLowerCase(), x = iS >= 0 && /^completed/i.test(String(r[iS]).trim());
+    let d = iD >= 0 ? tkDateKey(r[iD]) : "", last = iL >= 0 ? tkDateKey(r[iL]) : "";
+    if (!d){ d = x && last ? last : tToday(); if (!x) nodate++; }
+    const dd = tP(d), t = {id: tUid(), n, c, r: "days", f: 7, w: dd.getDay(), m: dd.getDate(), d, h: []}; let q;
+    if (/^one/.test(rt)) t.r = "once";
+    else if ((q = rt.match(/^every\s*(\d+)/)) || (q = rt.match(/^(\d+)\s*d?$/))) t.f = Math.max(1, +q[1]);
+    else if (/^week/.test(rt)){ t.r = "week"; q = rt.match(/on\s+([a-z]{3})/); if (q){ const i = TWD.findIndex(w => w.toLowerCase() === q[1]); if (i >= 0) t.w = i; } }
+    else if (/^month/.test(rt)){ t.r = "month"; q = rt.match(/(\d+)/); if (q) t.m = Math.min(31, Math.max(1, +q[1])); }
+    else if (/^daily/.test(rt)) t.f = 1;
+    t.h = (hist[tkKey(n, c)] || (last ? [last] : [])).slice().sort(); if (x) t.x = true; out.push(t);
+  });
+  return {tasks: out, skipped, nodate};
+}
+function tkAsk(n, cb){
+  $("tkAskTxt").textContent = "The file has " + n + " tasks. This device already has " + TK.length + ". What should I do?";
+  const done = m => { $("tkAsk").hidden = true; if (m) cb(m); };
+  $("tkAskRep").onclick = () => done("replace"); $("tkAskAdd").onclick = () => done("merge"); $("tkAskNo").onclick = () => done(null); $("tkAsk").hidden = false;
+}
+async function tkRestoreFile(file){
+  try {
+    const res = tkParse(XLSX.read(new Uint8Array(await file.arrayBuffer()), {type: "array"})); if (!res.tasks.length) throw Error("No tasks found in this file.");
+    const apply = mode => {
+      let added = 0, dup = 0;
+      if (mode === "replace"){ TK = res.tasks; added = TK.length; }
+      else { const have = new Set(TK.map(t => tkKey(t.n, t.c))); res.tasks.forEach(t => { const k = tkKey(t.n, t.c); if (have.has(k)) dup++; else { have.add(k); TK.push(t); added++; } }); }
+      tkSave(); try { localStorage.setItem("mhs_rt_backup", tToday()); } catch (e){} tkRender();
+      tkMsg("Restored " + added + " tasks" + (dup ? " (" + dup + " already here)" : "") + (res.skipped ? "; " + res.skipped + " rows without a name skipped" : "") + (res.nodate ? "; " + res.nodate + " without a date set to today" : "") + ".", 9000);
+    };
+    if (!TK.length) apply("replace"); else tkAsk(res.tasks.length, apply);
+  } catch (e){ tkMsg("Could not read the file: " + (e.message || e), 9000); }
+}
+let tkPan = "";
+const tkPanTitle = {od: "Overdue", today: "Due today", wk: "Due in the next 7 days", act: "All active tasks", done: "Completed in the last 7 days"};
+function tkDoneList(td){ const from = tAdd(td, -6), out = []; TK.forEach(t => t.h.forEach(d => { if (d >= from && d <= td) out.push({t, d}); })); return out.sort((a, b) => b.d.localeCompare(a.d) || a.t.n.localeCompare(b.t.n)); }
+function tkPanelOpen(k){ document.body.classList.add("tkpan"); tkPan = k; $("tkPanel").hidden = false; $("tkPanelBg").hidden = false; tkPanelRender(); }
+function tkPanelClose(){ document.body.classList.remove("tkpan"); tkPan = ""; $("tkPanel").hidden = true; $("tkPanelBg").hidden = true; }
+function tkPanelRender(){
+  if (!tkPan) return; const td = tToday(), act = TK.filter(t => !t.x); let L, h = "";
+  if (tkPan === "done"){
+    L = tkDoneList(td);
+    h = L.map(x => { const n = tDiff(td, x.d); return '<div class="tkc" data-id="' + x.t.id + '" style="--h:' + tHue(x.t.c) + '"><div class="tkr"><span class="tkh">' + esc(x.t.n) + '</span></div><div class="tkno">' + esc(x.t.c) + " &middot; " + tkRep(x.t) + "<br><b>Completed " + tFmt(x.d) + "</b> (" + (n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago") + ")" + (x.t.x ? "" : " &middot; next due " + tFmt(x.t.d)) + "</div></div>"; }).join("");
+  } else {
+    L = tkPan === "od" ? act.filter(t => t.d < td) : tkPan === "today" ? act.filter(t => t.d === td) : tkPan === "wk" ? act.filter(t => t.d > td && t.d <= tAdd(td, 7)) : act;
+    L = L.slice().sort((a, b) => a.d.localeCompare(b.d) || a.n.localeCompare(b.n)); h = L.map(t => tkCard(t, td, "due " + tFmt(t.d)).replace(' draggable="true"', "")).join("");
+  }
+  $("tkPanTitle").textContent = tkPanTitle[tkPan] + " (" + L.length + ")"; $("tkPanBody").innerHTML = h || '<div class="tke">Nothing here.</div>';
 }
 function tkShow(){ tkBind(); tkRender(); }
 function tkBind(){
@@ -1343,13 +1430,17 @@ function tkBind(){
   $("tkPrev").onclick = () => { tkCur.setMonth(tkCur.getMonth() - 1); tkRender(); }; $("tkNext").onclick = () => { tkCur.setMonth(tkCur.getMonth() + 1); tkRender(); };
   $("tkGoToday").onclick = () => { tkCur = new Date(); tkCur.setDate(1); tkRender(); const t = document.querySelector(".tkd.today"); if (t) t.scrollIntoView({block: "center"}); };
   $("tkAdd").onclick = () => tkOpen(null, tToday()); $("tkDl").onclick = tkXlsx;
+  $("tkSt").onclick = e => { const b = e.target.closest("[data-st]"); if (b) tkPanelOpen(b.dataset.st); };
+  $("tkPanBody").addEventListener("click", e => { const dn = e.target.closest("[data-tkdone]"); if (dn){ tkDone(dn.dataset.tkdone); return; } const c = e.target.closest(".tkc"); if (c) tkOpen(c.dataset.id); });
+  $("tkPanX").onclick = tkPanelClose; $("tkPanelBg").onclick = tkPanelClose;
+  $("tkRestore").onclick = () => $("tkFile").click(); $("tkFile").onchange = e => { const f = e.target.files[0]; if (f) tkRestoreFile(f); e.target.value = ""; };
   g.addEventListener("click", e => {
     const dn = e.target.closest("[data-tkdone]"); if (dn){ e.stopPropagation(); tkDone(dn.dataset.tkdone); return; }
     const ad = e.target.closest("[data-tkadd]"); if (ad){ tkOpen(null, ad.dataset.tkadd); return; }
     const c = e.target.closest(".tkc"); if (c) tkOpen(c.dataset.id);
   });
   $("rtR").onchange = tkInfo; $("rtD").onchange = tkInfo; $("rtCancel").onclick = tkClose; $("tkForm").addEventListener("click", e => { if (e.target === $("tkForm")) tkClose(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tkForm").hidden) tkClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (!$("tkForm").hidden) tkClose(); else if (!$("tkAsk").hidden) $("tkAsk").hidden = true; else if (tkPan) tkPanelClose(); } });
   $("rtSave").onclick = tkSaveForm; $("rtDone").onclick = () => { const id = tkEdit; tkClose(); tkDone(id); };
   $("rtRe").onclick = () => { const t = TK.find(x => x.id === tkEdit); if (t){ t.x = false; if (t.d < tToday()) t.d = tToday(); tkSave(); tkClose(); tkRender(); tkMsg(t.n + " reopened."); } };
   $("rtDel").onclick = () => {
