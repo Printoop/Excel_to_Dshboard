@@ -187,6 +187,7 @@ ul.oins{margin:0;padding-left:18px}ul.oins li{margin:6px 0}
 .ogrid{display:flex;flex-direction:column}
 .otile.oK,.ogrip{display:none}.otile[data-id=tbl]{order:-1}.otw{max-height:70vh}
 }
+@media (min-width:901px){#oGrid.k4 .otile.oK{grid-column:span 3}#oGrid.k4 .otile.oK.min{grid-column:span 2}}
 .opill{padding:2px 8px;border-radius:99px;color:#0b1020;font-size:11px;font-weight:700}
 @media (max-width:900px){.otile{grid-column:span 12}.otile.oK,.otile.min,.otile.oF.min{grid-column:span 6}}
 @media (min-width:700px){body.tkpan .tkst{position:relative;z-index:66}}
@@ -1004,11 +1005,11 @@ const mLabel = k => { const p = k.split("-"); return MN[p[1] - 1] + " " + p[0].s
 const FA = {k:"asm",label:"ASM",get:r=>r.asm}, FC = {k:"city",label:"CITY",get:r=>r.city};
 const VIEWS = {
   out: {noun: "invoices", ph: "Search party, city, invoice, product, remark\u2026", csv: "outstanding_view.csv", sort: {k:"pend",d:-1}, lab: OB, colr: OC, render: renderOut,
-    fd: [FA, {k:"age",label:"AGEING",get:r=>OB[r.b],sort:ageSort(OB)}, {k:"pstat",label:"RECEIPTS",get:r=>r.pstat}, {k:"cat",label:"CATEGORY",get:r=>r.cat}, {k:"ho",label:"HO F/U",get:r=>r.ho}, FC],
-    tiles: [["kT","Total pending","oK"],["kN","Invoices","oK"],["k90","Over 90 days","oK"],["k180","Over 180 days","oK"],["k30","Under 30 days","oK"],["kH","HO follow-up","oK"],["age","Ageing (click a bar to filter)",""],["pay","Receipts against open invoices (click to filter)",""],["ins","Key insights",""],["asm","By ASM (click to filter)",""],["top","Top 10 parties (click to search)",""],["tbl","Invoices","oF"]],
+    fd: [FA, {k:"sm",label:"S/M",get:r=>r.sm}, {k:"age",label:"AGEING",get:r=>OB[r.b],sort:ageSort(OB)}, {k:"cat",label:"CATEGORY",get:r=>r.cat}, {k:"ho",label:"HO F/U",get:r=>r.ho}, FC],
+    tiles: [["kT","Total pending","oK"],["k90","Over 90 days","oK"],["k180","Over 180 days","oK"],["k30","Under 30 days","oK"],["age","Ageing (click a bar to filter)",""],["ins","Key insights",""],["asm","By ASM (click to filter)",""],["top","Top 10 parties (click to search)",""],["tbl","Invoices","oF"]],
     search: r => [r.party, r.city, r.ref, r.prod, r.rem, r.asm, r.cat],
     cols: [{k:"date",h:"Date",v:r=>r.date,cell:r=>fmtKey(r.date)},{k:"ref",h:"Invoice",cell:r=>esc(r.ref)+(r.rc ? lnk("col", r.ref) : "")},{k:"party",h:"Party"},{k:"city",h:"City"},{k:"prod",h:"Product",w:1},{k:"inv",h:"Invoice Amount",c:"r",cell:r=>ofl(r.inv)},{k:"pend",h:"Pending",c:"r",cell:r=>ofl(r.pend)},{k:"b",h:"Ageing",v:r=>OB[r.b],cell:r=>pill(r,OB,OC)},{k:"rem",h:"Reamrk for Outstanding",w:1},
-      {k:"asm",h:"ASM",hide:1},{k:"paid",h:"Received",c:"r",hide:1,cell:r=>r.paid ? ofl(r.paid) : "-"},{k:"rc",h:"Receipts",c:"r",hide:1,cell:r=>r.rc || "-"},{k:"last",h:"Last paid",hide:1,v:r=>r.last||"",cell:r=>r.last ? fmtKey(r.last) : "-"},{k:"days",h:"Days",c:"r",hide:1},{k:"ho",h:"HO F/U",hide:1}]},
+      {k:"asm",h:"ASM",hide:1},{k:"sm",h:"S/M",hide:1},{k:"paid",h:"Received",c:"r",hide:1,cell:r=>r.paid ? ofl(r.paid) : "-"},{k:"rc",h:"Receipts",c:"r",hide:1,cell:r=>r.rc || "-"},{k:"last",h:"Last paid",hide:1,v:r=>r.last||"",cell:r=>r.last ? fmtKey(r.last) : "-"},{k:"days",h:"Days",c:"r",hide:1},{k:"ho",h:"HO F/U",hide:1}]},
   col: {noun: "receipts", ph: "Search customer, city, invoice, product\u2026", csv: "collection_view.csv", sort: {k:"date",d:-1}, lab: CB, colr: CCOL, render: renderCol,
     fd: [FA, {k:"owes",label:"INVOICE",get:r=>r.status}, {k:"mon",label:"MONTH",get:r=>r.mon,sort:(x,y)=>y.localeCompare(x)}, {k:"fy",label:"FY",get:r=>r.fy,sort:(x,y)=>y.localeCompare(x)}, {k:"age",label:"COLLECTED IN",get:r=>CB[r.b],sort:ageSort(CB)}, FC],
     tiles: [["kT","Total collected","oK"],["kN","Receipts","oK"],["kM","This month","oK"],["kW","Last 7 days","oK"],["kA","Avg days to pay","oK"],["kL","Paid after 90 d","oK"],["mon","Monthly collection (click a bar to filter)",""],["age","Days to collect (click a bar to filter)",""],["bal","Invoice status of receipts (click to filter)",""],["ins","Key insights",""],["asm","By ASM (click to filter)",""],["top","Top 10 customers (click to search)",""],["tbl","Receipts","oF"]],
@@ -1047,13 +1048,13 @@ function oHead(ws, need){
 const oBad = s => /^#/.test(s) ? "" : s;
 function oParseOut(ws){
   const H = oHead(ws, ["date", "pending amount"]); if (!H) throw Error("Could not find the DATE and Pending Amount columns in the Outstanding sheet.");
-  const {hr, rng, cell, txt, col} = H, C = {date: H.cols["date"], ref: col(/^ref\. no/), cat: col(/^category$/), party: col(/^party/), city: col(/^city$/), prod: col(/^product/), inv: col(/^invoice amount/), pend: H.cols["pending amount"], asm: col(/^asm$/), ho: col(/^ho followup/), rem: col(/^(remark|reamrk)/)};
+  const {hr, rng, cell, txt, col} = H, C = {date: H.cols["date"], ref: col(/^ref\. no/), cat: col(/^category$/), party: col(/^party/), city: col(/^city$/), prod: col(/^product/), inv: col(/^invoice amount/), pend: H.cols["pending amount"], asm: col(/^asm$/), sm: col(/^s\/m$/), ho: col(/^ho followup/), rem: col(/^(remark|reamrk)/)};
   const now = new Date(), t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()), out = [];
   for (let r = hr + 1; r <= rng.e.r; r++){
     const dc = cell(r, C.date), dt = dc && (parseDate(dc.v) || parseDate(dc.w)), ref = txt(r, C.ref), pc = cell(r, C.pend), ic = cell(r, C.inv);
     if (!dt || !ref || !pc || typeof pc.v !== "number") continue;
     const days = Math.max(0, Math.round((t0 - Date.UTC(dt.y, dt.m, dt.d)) / 864e5));
-    out.push({date: keyOf(dt.y, dt.m, dt.d), ref, cat: oBad(txt(r, C.cat)) || "-", party: oBad(txt(r, C.party)), city: oBad(txt(r, C.city)).toUpperCase(), prod: oBad(txt(r, C.prod)), inv: ic && typeof ic.v === "number" ? ic.v : 0, pend: pc.v, asm: oBad(txt(r, C.asm)).toUpperCase() || "-", ho: oBad(txt(r, C.ho)).toUpperCase(), rem: oBad(txt(r, C.rem)), days, b: obk(days)});
+    out.push({date: keyOf(dt.y, dt.m, dt.d), ref, cat: oBad(txt(r, C.cat)) || "-", party: oBad(txt(r, C.party)), city: oBad(txt(r, C.city)).toUpperCase(), prod: oBad(txt(r, C.prod)), inv: ic && typeof ic.v === "number" ? ic.v : 0, pend: pc.v, asm: oBad(txt(r, C.asm)).toUpperCase() || "-", sm: oBad(txt(r, C.sm)).toUpperCase() || "-", ho: oBad(txt(r, C.ho)).toUpperCase(), rem: oBad(txt(r, C.rem)), days, b: obk(days)});
   }
   if (!out.length) throw Error("No invoice rows found in the Outstanding sheet.");
   return out;
@@ -1130,10 +1131,9 @@ function oCommon(){
 const oIns = I => oSet("ins", '<ul class="oins">' + (I.map(x => "<li>" + x + "</li>").join("") || "<li>No data for this filter.</li>") + "</ul>");
 function renderOut(){
   const T = osum(OV), o90 = osum(OV.filter(r => r.b >= 4)), o180 = OV.filter(r => r.b === 5), ho = OV.filter(r => r.ho === "YES");
-  oKpi("kT", ofm(T), ofl(T)); oKpi("kN", OV.length, "of " + DATA.out.length + " invoices"); oKpi("k90", ofm(o90), T ? opc(o90, T) + " of pending" : "");
-  oKpi("k180", ofm(osum(o180)), o180.length + " invoices"); oKpi("k30", ofm(osum(OV.filter(r => r.b < 2))), "fresh, easiest to collect"); oKpi("kH", ho.length, ofm(osum(ho)) + " pending");
-  const {A, P} = oCommon(), I = [], pp = OV.filter(r => r.paid > 0), np = OV.filter(r => !(r.paid > 0)), got = pp.reduce((s, r) => s + r.paid, 0);
-  oSet("pay", [["Part-paid", pp, "#4ade80"], ["No receipt yet", np, "#f87171"]].map(x => orow("pstat", x[0], x[0], '<i style="width:' + (T ? osum(x[1]) / T * 100 : 0) + "%;background:" + x[2] + '"></i>', ofm(osum(x[1])))).join("") + '<div class="oKl" style="margin-top:6px">' + pp.length + " invoices already have receipts (" + ofm(got) + " received); " + np.length + " have none.</div>");
+  oKpi("kT", ofm(T), ofl(T)); oKpi("k90", ofm(o90), T ? opc(o90, T) + " of pending" : "");
+  oKpi("k180", ofm(osum(o180)), o180.length + " invoices"); oKpi("k30", ofm(osum(OV.filter(r => r.b < 2))), "fresh, easiest to collect");
+  const {A, P} = oCommon(), I = [];
   if (T){
     const o = OV.slice().sort((a, b) => b.days - a.days)[0], t3 = P.slice(0, 3).reduce((s, x) => s + x.t, 0), nr = OV.filter(r => r.b >= 3 && !r.rem).length;
     I.push("<b>" + opc(o90, T) + "</b> of pending (" + ofm(o90) + ") is older than 90 days.");
@@ -1142,8 +1142,6 @@ function renderOut(){
     if (o180.length) I.push("<b>" + o180.length + "</b> invoices are over 180 days (" + ofm(osum(o180)) + "). Consider escalation or write-off review.");
     I.push("Oldest open invoice: <b>" + esc(o.party) + "</b>, " + o.days + " days (" + ofl(o.pend) + ").");
     if (nr) I.push("<b>" + nr + "</b> invoices over 60 days have no remark yet.");
-    if (np.length) I.push("<b>" + np.length + "</b> invoices (" + ofm(osum(np)) + ") have <b>no receipt at all</b>. Start follow-up there.");
-    if (pp.length) I.push("<b>" + pp.length + "</b> invoices are part-paid: " + ofm(got) + " received, " + ofm(osum(pp)) + " still pending.");
   }
   oIns(I);
 }
@@ -1184,7 +1182,7 @@ function oChange(){ oSave(); oRender(); }
 function oBuild(){
   const V = cv(), s = S(), ids = V.tiles.map(t => t[0]), ord = s.lay.order.filter(i => ids.includes(i)); ids.forEach(i => { if (!ord.includes(i)) ord.push(i); });
   $("oFilters").innerHTML = V.fd.map(f => '<div class="ms" data-k="' + f.k + '"><button type="button" class="msb"></button><div class="mslist" hidden></div></div>').join("");
-  $("oQ").value = s.q; $("oQ").placeholder = V.ph;
+  $("oQ").value = s.q; $("oQ").placeholder = V.ph; $("oGrid").classList.toggle("k4", V.tiles.filter(t => t[2] === "oK").length === 4);
   $("oStrip").innerHTML = V.tiles.filter(t => t[2] === "oK").map(t => '<div class="ochip" data-id="' + t[0] + '"><div class="oKl t">' + t[1] + '</div><div class="oKv"></div><div class="oKl s"></div></div>').join("");
   $("oGrid").innerHTML = ord.map(id => { const t = V.tiles.find(x => x[0] === id), mn = s.lay.min.includes(id);
     return '<section class="otile ' + t[2] + (mn ? " min" : "") + '" data-id="' + id + '"><div class="oth"><span class="ogrip" title="Drag to move">\u283f</span><span class="t">' + t[1] + '</span><span class="oval"></span><button type="button" class="omin" title="Minimize / restore">' + (mn ? "+" : "\u2013") + '</button></div><div class="otb"></div></section>'; }).join("");
