@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="T&O Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Ticket and Outstanding planner</title>
 <meta name="color-scheme" content="dark">
 <style>
@@ -1513,6 +1521,9 @@ setMode(startMode, true);
 try { const sv = localStorage.getItem("mhs_view"); if (sv !== "cal") showView(sv === "col" ? "col" : sv === "tk" ? "tk" : "out"); } catch (e){ showView("out"); }
 if (CONFIG.REFRESH_MIN > 0) setInterval(load, CONFIG.REFRESH_MIN * 60000);
 if (CONFIG.REFRESH_MIN > 0) setInterval(() => { if (document.body.classList.contains("out") && !document.body.classList.contains("tkm")) oLoad(); }, CONFIG.REFRESH_MIN * 60000);
+</script>
+<script>
+if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
 </html>
